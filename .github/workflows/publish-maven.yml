@@ -1,0 +1,46 @@
+name: Publish Android SDK to GitHub Packages
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Run unit tests
+        run: gradle :secure-network-sdk:testReleaseUnitTest
+
+      - name: Assemble release AAR
+        run: gradle :secure-network-sdk:assembleRelease
+
+      - name: Publish package
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          gradle :secure-network-sdk:publishReleasePublicationToInternalRepository
+          -PGROUP=io.github.abdulbilalkhan
+          -PVERSION_NAME=${GITHUB_REF_NAME#v}
+          -PMAVEN_URL=https://maven.pkg.github.com/${GITHUB_REPOSITORY}
+          -PMAVEN_USERNAME=${GITHUB_ACTOR}
+          -PMAVEN_PASSWORD=${GITHUB_TOKEN}

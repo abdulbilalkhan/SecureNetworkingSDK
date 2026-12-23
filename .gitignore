@@ -1,0 +1,16 @@
+.gradle/
+**/build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+*.jks
+*.keystore
+secrets.properties
+# Local credentials and environment configuration
+*.env
+.env
+.env.*
+!*.env.example
+credentials.properties
+keystore.properties

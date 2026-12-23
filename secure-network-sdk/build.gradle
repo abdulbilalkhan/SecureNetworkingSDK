@@ -1,0 +1,56 @@
+plugins {
+    id 'com.android.library'
+    id 'maven-publish'
+}
+
+android {
+    namespace 'com.secure.network.sdk'
+    compileSdk 36
+    defaultConfig {
+        minSdk 21
+        consumerProguardFiles 'consumer-rules.pro'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_8
+        targetCompatibility JavaVersion.VERSION_8
+    }
+    publishing { singleVariant('release') { withSourcesJar(); withJavadocJar() } }
+    testOptions { unitTests.returnDefaultValues = true }
+}
+
+dependencies {
+    api 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'com.google.code.gson:gson:2.11.0'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
+}
+
+afterEvaluate {
+    publishing {
+        publications {
+            release(MavenPublication) {
+                from components.release
+                groupId = providers.gradleProperty('GROUP').getOrElse('io.github.abdulbilalkhan')
+                artifactId = 'secure-network-sdk'
+                version = providers.gradleProperty('VERSION_NAME').getOrElse('1.0.0')
+                pom {
+                    name = 'SecureNetworkSDK'
+                    description = 'Reusable secure Android networking SDK for Java and Kotlin applications.'
+                    url = 'https://github.com/abdulbilalkhan/SecureNetworkSDK'
+                    
+                }
+            }
+        }
+        repositories {
+            maven {
+                name = 'internal'
+                url = uri(providers.gradleProperty('MAVEN_URL').getOrElse("${rootProject.buildDir}/repo"))
+                credentials {
+                    username = providers.gradleProperty('MAVEN_USERNAME').orNull
+                    password = providers.gradleProperty('MAVEN_PASSWORD').orNull
+                }
+            }
+        }
+    }
+}
